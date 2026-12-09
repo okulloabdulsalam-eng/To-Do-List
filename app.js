@@ -7,6 +7,8 @@ import { getSettings, renderMore, initMore } from './deen-more.js';
 import { renderDunya, initDunya } from './dunya.js';
 import { renderViews, initViews } from './views.js';
 import { applyMenu } from './menu.js';
+import { renderBackup, initBackup } from './backup.js';
+import { initCloud, autoBackup } from './cloud.js';
 
 const $ = id => document.getElementById(id);
 const NAMES = { fajr: 'Fajr', dhuhr: 'Dhuhr', asr: 'Asr', maghrib: 'Maghrib', isha: 'Isha' };
@@ -90,6 +92,7 @@ async function render() {
   applyMenu();
   await renderDunya();
   await renderViews();
+  await renderBackup();
   if (focused) $('list').querySelector(`[data-key="${focused}"]`)?.focus({ preventScroll: true });
 }
 
@@ -130,6 +133,8 @@ addEventListener('offline', () => render().catch(fail));
 initMore({ render, toast, fail });
 initDunya({ render, toast, fail });
 initViews({ render, toast, fail });
+initBackup({ render, toast, fail });
+initCloud({ render, toast, fail });
 try {
   await requireUnlock();
 } catch (e) {
@@ -144,4 +149,4 @@ document.querySelector('main').hidden = false;
 watchNewDay(result => {
   if (result.isNewDay) { draft = null; toast('A new day has started. Bismillah.'); }
   render().catch(fail);
-}, fail);
+}, fail).then(autoBackup).catch(fail);

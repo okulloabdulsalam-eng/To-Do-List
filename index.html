@@ -11,6 +11,7 @@
     <nav class="pair"><button id="tab-deen" aria-pressed="true">☪ Deen</button><button id="tab-dunya" aria-pressed="false">☀ Dunya</button></nav>
     <h1 id="heading">Today</h1>
     <p><span id="date"></span> <span id="net" class="badge"></span></p>
+    <p id="backupNote" class="hint"></p>
     <div id="menu" class="menu"></div>
     <div id="deen">
     <div id="reminder"></div>
@@ -50,6 +51,31 @@
     <nav class="tabs"><button data-tab="today" aria-pressed="true">○ Today</button><button data-tab="tomorrow" aria-pressed="false">→ Tomorrow</button><button data-tab="week" aria-pressed="false">▤ Week</button><button data-tab="month" aria-pressed="false">▦ Month</button><button data-tab="year" aria-pressed="false">◎ Year</button></nav>
     <div id="settingsBox" hidden>
       <h2>Settings</h2>
+      <h2>Backup</h2>
+      <p class="hint">This phone holds your working copy. A backup file is your safety copy. It is not encrypted and does not include your PIN.</p>
+      <button id="download" class="primary">Download backup</button>
+      <button id="chooseFile">Restore from file</button>
+      <button id="undoRestore" hidden>Undo last restore</button>
+      <input id="file" type="file" accept=".json,application/json" hidden>
+      <div id="cloud"><h2>Cloud backup</h2>
+        <p id="cloudStatus" role="status"></p>
+        <button id="cloudOpen">Open cloud account</button>
+        <div id="signedOut" hidden>
+          <label>Email<input id="email" type="email" autocomplete="email"></label>
+          <label>Password (new accounts need 8 or more characters)<input id="password" type="password" autocomplete="current-password"></label>
+          <button id="signIn" class="primary">Sign in</button><button id="create">Create account</button><button id="forgot">Forgot password</button>
+        </div>
+        <div id="unverified" hidden><button id="verified" class="primary">I have verified my email</button><button id="resend">Resend email</button><button data-signout>Sign out</button></div>
+        <div id="signedIn" hidden>
+          <label class="row"><input id="protect" type="checkbox"><span>Protect new backups with a passphrase</span></label>
+          <label>Passphrase (for protected backups)<input id="passphrase" type="password" autocomplete="off"></label>
+          <p class="hint">A forgotten passphrase cannot be recovered. Only the latest 10 backups are kept.</p>
+          <button id="backupNow" class="primary">Back up now</button><button id="showBackups">Show cloud backups</button>
+          <ul id="cloudList" class="tasks"></ul>
+          <label class="row"><input id="auto" type="checkbox"><span>Auto backup once a day</span></label>
+          <button data-signout>Sign out</button>
+        </div>
+      </div>
       <div id="settings"></div>
       <button id="pinChange" hidden>Change PIN</button>
       <button id="pinOff" hidden>Turn PIN off</button>
@@ -79,6 +105,9 @@
     <p id="formError" role="alert"></p>
     <button id="saveTask" class="primary"></button><button type="button" id="cancelTask">Cancel</button>
   </form></dialog>
+  <dialog id="restoreDialog"><h2>Restore this backup?</h2><p id="preview"></p>
+    <p>It replaces the data in this app. You can undo it afterwards.</p>
+    <button id="confirmRestore" class="primary">Replace my data</button><button id="cancelRestore">Cancel</button></dialog>
   <div id="toast" role="status" aria-live="polite"></div>
   <script type="module" src="app.js"></script>
 </body>
