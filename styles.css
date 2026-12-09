@@ -1,0 +1,15 @@
+:root { color-scheme: light dark; --bg: #f5f9f6; --ink: #10261c; --main: #0f5c43; --on-main: #fff; --line: #8aa89a; }
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #0e1a15; --ink: #e6f1eb; --main: #5cc49c; --on-main: #08150f; --line: #456356; }
+}
+body { margin: 0; background: var(--bg); color: var(--ink); font: 1rem/1.5 system-ui, sans-serif; }
+main { max-width: 32rem; margin: auto; padding: 1rem; }
+h1 { font-size: 1.35rem; }
+h2 { font-size: 1.1rem; }
+button { display: block; width: 100%; min-height: 48px; margin: .5rem 0; border: 2px solid var(--main); border-radius: 10px; background: transparent; color: inherit; font: inherit; cursor: pointer; }
+button.primary { background: var(--main); color: var(--on-main); font-weight: 600; }
+button:active { transform: translateY(2px); }
+.badge { border: 1px solid var(--line); border-radius: 99px; padding: 0 .6rem; }
+.hint { font-size: .875rem; }
+#toast { min-height: 1.5rem; font-weight: 600; }
+li { margin-bottom: .5rem; }

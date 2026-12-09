@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Planner: step 1 test</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main>
+    <h1>Step 1: data and new day</h1>
+    <p><span id="date"></span> <span id="net" class="badge"></span></p>
+    <button id="fajr" class="primary">Mark Fajr in jamaah</button>
+    <button id="repeat">Add daily test task</button>
+    <button id="simulate">Simulate missed days</button>
+    <p class="hint">Simulating erases the last 3 days of test data, then fills them in again.</p>
+    <p id="toast" role="status" aria-live="polite"></p>
+    <h2>Saved days</h2>
+    <ul id="history"></ul>
+  </main>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
