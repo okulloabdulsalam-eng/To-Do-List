@@ -63,7 +63,7 @@ function doRollover(today) {
       if (!await req(s.days.get(date))) {
         await req(s.days.add({ ...newDeenDay(date, weekday(date) === 5), autoFilled: date < today }));
       }
-      for (const t of templates) {
+      for (const t of last && date <= last ? [] : templates) {
         const id = `${t.id}:${date}`; // fixed id, so a task is never generated twice
         if (occursOn(t.repeat, t.startDate, date) && !await req(s.tasks.get(id))) {
           await req(s.tasks.add({ ...t.task, id, templateId: t.id, title: t.title, date, done: false }));

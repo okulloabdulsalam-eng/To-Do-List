@@ -8,12 +8,19 @@
 </head>
 <body>
   <main hidden>
-    <h1>Deen: today</h1>
+    <nav class="pair"><button id="tab-deen" aria-pressed="true">☪ Deen</button><button id="tab-dunya" aria-pressed="false">☀ Dunya</button></nav>
+    <h1>Today</h1>
     <p><span id="date"></span> <span id="net" class="badge"></span></p>
+    <div id="deen">
     <div id="reminder"></div>
     <div id="summary"></div>
     <div id="list"></div>
     <div id="more"></div>
+    </div>
+    <div id="dunya" hidden>
+      <form id="quickForm"><label>Quick add<input id="quick" maxlength="120" placeholder="What needs doing today?"></label><button>Add quick task</button></form>
+      <div id="tasks"></div>
+    </div>
     <details>
       <summary>Settings</summary>
       <div id="settings"></div>
@@ -22,6 +29,22 @@
       <button id="pinOn" hidden>Turn PIN on</button>
     </details>
   </main>
+  <button id="add" class="primary" aria-label="Add task" hidden>+ Add task</button>
+  <dialog id="form"><form id="taskForm" novalidate>
+    <h2 id="formTitle"></h2>
+    <label>Title<input id="f-title" maxlength="120"></label>
+    <label>Notes<input id="f-notes" maxlength="500"></label>
+    <label>Date<input id="f-date" type="date" required></label>
+    <p id="pastWarning" class="card" hidden>This date is in the past. The task will show as not done.</p>
+    <label>Time (optional)<input id="f-time" type="time"></label>
+    <label>Category<select id="f-category"></select></label>
+    <label>New category<input id="f-newCategory" maxlength="30"></label><button type="button" id="addCategory">Add category</button>
+    <label>Priority<select id="f-priority"><option value="high">High</option><option value="medium">Medium</option><option value="low">Low</option></select></label>
+    <div id="repeatBox"><label>Repeat<select id="f-repeat"><option value="none">Does not repeat</option><option value="daily">Daily</option><option value="weekly">Weekly</option><option value="monthly">Monthly</option><option value="yearly">Yearly</option></select></label>
+      <div id="weekdays" hidden><label class="row"><input type="checkbox" value="0"><span>Sunday</span></label><label class="row"><input type="checkbox" value="1"><span>Monday</span></label><label class="row"><input type="checkbox" value="2"><span>Tuesday</span></label><label class="row"><input type="checkbox" value="3"><span>Wednesday</span></label><label class="row"><input type="checkbox" value="4"><span>Thursday</span></label><label class="row"><input type="checkbox" value="5"><span>Friday</span></label><label class="row"><input type="checkbox" value="6"><span>Saturday</span></label></div></div>
+    <p id="formError" role="alert"></p>
+    <button id="saveTask" class="primary"></button><button type="button" id="cancelTask">Cancel</button>
+  </form></dialog>
   <div id="toast" role="status" aria-live="polite"></div>
   <script type="module" src="app.js"></script>
 </body>
