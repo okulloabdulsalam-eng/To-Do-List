@@ -40,3 +40,6 @@ summary { min-height: 44px; margin-top: 2rem; cursor: pointer; }
 #toast.show { display: block; }
 #toast button { min-height: 44px; margin: .25rem 0 0; }
 main { padding-bottom: 8rem; }
+.card { border: 2px solid var(--main); border-radius: 10px; padding: .75rem; font-weight: 600; }
+select { display: block; width: 100%; min-height: 44px; font: inherit; }
+.row input:disabled + span { opacity: .65; }

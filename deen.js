@@ -36,11 +36,12 @@ export function streak(days, today) {
 }
 
 // Share of prayers, sunnah and extra deeds ticked from weekStart to today.
-export function weekPercent(days, weekStart, today) {
+export function weekPercent(days, weekStart, today, { hidden, custom }) {
   const ticks = days.filter(d => d.date >= weekStart && d.date <= today).flatMap(d => [
     ...PRAYERS.map(p => d.prayers[p] !== 'none'),
     ...SUNNAH.map(([k]) => d.sunnah[k]),
-    ...EXTRAS.map(([k]) => d.extras[k])
+    ...EXTRAS.filter(([k]) => !hidden.includes(k)).map(([k]) => d.extras[k]),
+    ...custom.map(c => Boolean(d.custom[c.id]))
   ]);
   return ticks.length ? Math.round(100 * ticks.filter(Boolean).length / ticks.length) : 0;
 }

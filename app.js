@@ -3,6 +3,7 @@ import { tx, req, getAll, remove } from './db.js';
 import { todayKey, addDays, weekday, formatGregorian, hijri, watchNewDay } from './dates.js';
 import { PRAYERS, SUNNAH, EXTRAS, rakats, streak, weekPercent } from './deen.js';
 import { requireUnlock, createPin, changePin, turnPinOff, isPinOn } from './pin.js';
+import { getSettings, renderMore, initMore } from './deen-more.js';
 
 const $ = id => document.getElementById(id);
 const NAMES = { fajr: 'Fajr', dhuhr: 'Dhuhr', asr: 'Asr', maghrib: 'Maghrib', isha: 'Isha' };
@@ -50,21 +51,23 @@ async function render() {
   const days = await getAll('days');
   day = days.find(d => d.date === today);
   if (!day) return;
+  const set = await getSettings();
   const pinOn = await isPinOn();
   $('pinChange').hidden = $('pinOff').hidden = !pinOn;
   $('pinOn').hidden = pinOn;
-  $('date').textContent = `${formatGregorian(today)} · ${hijri(today).text}`;
+  $('date').textContent = `${formatGregorian(today)} · ${hijri(today, set.hijriOffset).text}`;
   $('net').textContent = navigator.onLine ? 'Online' : 'Offline';
   const run = streak(days, today);
-  const percent = weekPercent(days, addDays(today, -((weekday(today) + 6) % 7)), today);
+  const percent = weekPercent(days, addDays(today, -((weekday(today) + 6) % 7)), today, set);
   $('summary').innerHTML = `<p>${run ? `${run} ${run === 1 ? 'day' : 'days'} with all 5 prayers in jamaah` : 'Your jamaah streak can start today'}</p>
     <label>This week: ${percent}% <progress max="100" value="${percent}"></progress></label>`;
 
   const focused = document.activeElement?.dataset?.key;
-  const prayers = PRAYERS.map(p => `<fieldset class="${day.prayers[p]}"><legend>${NAMES[p]}</legend>${STATES.map(([state, label]) =>
+  const prayers = PRAYERS.map(p => `<fieldset class="${day.prayers[p]}"><legend>${NAMES[p]} ${set.times[p] ?? ''}</legend>${STATES.map(([state, label]) =>
     `<button data-key="${p}-${state}" data-prayer="${p}" data-state="${state}" aria-pressed="${day.prayers[p] === state}">${label}</button>`).join('')}</fieldset>`).join('');
   const sunnah = SUNNAH.map(([k, label]) => check(`sunnah.${k}`, `${label} (rakats)`, day.sunnah[k])).join('');
-  const extras = EXTRAS.map(([k, label]) => check(`extras.${k}`, label, day.extras[k])).join('');
+  const extras = EXTRAS.filter(([k]) => !set.hidden.includes(k)).map(([k, label]) => check(`extras.${k}`, label, day.extras[k])).join('') +
+    set.custom.map(c => check(`custom.${c.id}`, c.title.replace(/[&<>"]/g, x => `&#${x.charCodeAt(0)};`), day.custom[c.id])).join('');
   const pages = day.extras.quranPages;
   const quran = `<p>Quran pages today: <strong>${pages}</strong> (${(pages / 20).toFixed(1)} juz)</p>
     <div class="pair"><button data-key="plus" data-pages="1">Add a page</button><button data-key="minus" data-pages="-1" ${pages ? '' : 'disabled'}>Remove a page</button></div>`;
@@ -77,9 +80,10 @@ async function render() {
 
   $('list').innerHTML = section('Fard prayers', prayers) +
     section(`Sunnah rawatib: ${rakats(day)}/12 rakats`, sunnah) +
-    section('Extra deeds', extras + quran) + jumuah + section('Daily charity', charity);
+    section('Extra deeds', extras + (set.hidden.includes('quran') ? '' : quran)) + jumuah + section('Daily charity', charity);
   $('amount').value = draft?.amount ?? day.charity.amount ?? '';
   $('note').value = draft?.note ?? day.charity.note;
+  await renderMore(days, set, today);
   if (focused) $('list').querySelector(`[data-key="${focused}"]`)?.focus({ preventScroll: true });
 }
 
@@ -117,6 +121,7 @@ on('pinOn', async () => { if (await createPin(true)) toast('PIN turned on'); });
 addEventListener('online', () => render().catch(fail));
 addEventListener('offline', () => render().catch(fail));
 
+initMore({ render, toast, fail });
 try {
   await requireUnlock();
 } catch (e) {
