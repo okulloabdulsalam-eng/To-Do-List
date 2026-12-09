@@ -13,3 +13,14 @@ button:active { transform: translateY(2px); }
 .hint { font-size: .875rem; }
 #toast { min-height: 1.5rem; font-weight: 600; }
 li { margin-bottom: .5rem; }
+[hidden] { display: none !important; }
+button:disabled { opacity: .45; cursor: not-allowed; border-style: dashed; }
+.lock { max-width: 20rem; margin: auto; padding: 1rem; text-align: center; }
+.dots { min-height: 2rem; margin: 0; font-size: 1.5rem; letter-spacing: .5rem; }
+.error { min-height: 1.5rem; font-weight: 600; }
+.keys { display: grid; grid-template-columns: repeat(3, 1fr); gap: .5rem; }
+.keys button { min-height: 60px; margin: 0; font-size: 1.4rem; }
+.keys [data-delete] { grid-column: span 2; font-size: 1rem; }
+.shake { animation: shake .35s; }
+@keyframes shake { 25% { transform: translateX(-8px); } 75% { transform: translateX(8px); } }
+@media (prefers-reduced-motion: reduce) { .shake { animation: none; } }

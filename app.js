@@ -2,6 +2,7 @@
 import { get, getAll, put, remove, newId } from './db.js';
 import { todayKey, addDays, formatGregorian, hijri, rollover, watchNewDay } from './dates.js';
 import { PRAYERS } from './deen.js';
+import { requireUnlock, createPin, changePin, turnPinOff, isPinOn } from './pin.js';
 
 const $ = id => document.getElementById(id);
 let toastTimer;
@@ -13,6 +14,9 @@ function toast(text) {
 const fail = e => toast(`Could not save or load: ${e?.message ?? 'unknown problem'}`);
 
 async function render() {
+  const pinOn = await isPinOn();
+  $('pinChange').hidden = $('pinOff').hidden = !pinOn;
+  $('pinOn').hidden = pinOn;
   const today = todayKey();
   $('date').textContent = `${formatGregorian(today)} · ${hijri(today).text}`;
   $('net').textContent = navigator.onLine ? 'Online' : 'Offline';
@@ -47,8 +51,19 @@ on('simulate', async () => {
   toast('Three days generated. A new day has started. Bismillah.');
 });
 
+on('pinChange', async () => { if (await changePin()) toast('PIN changed'); });
+on('pinOff', async () => { if (await turnPinOff()) toast('PIN turned off'); });
+on('pinOn', async () => { if (await createPin(true)) toast('PIN turned on'); });
+
 addEventListener('online', () => render().catch(fail));
 addEventListener('offline', () => render().catch(fail));
+try {
+  await requireUnlock(); // nothing is shown until this finishes
+} catch (e) {
+  document.body.textContent = 'The PIN lock could not start. Open the app from its https:// link and reload.';
+  throw e;
+}
+document.querySelector('main').hidden = false;
 watchNewDay(result => {
   if (result.isNewDay) toast('A new day has started. Bismillah.');
   render().catch(fail);
