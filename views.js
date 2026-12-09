@@ -4,6 +4,7 @@ import { todayKey, addDays, weekday, fromKey, formatGregorian, hijri, occursOn }
 import { PRAYERS, rakats } from './deen.js';
 import { getSettings } from './deen-more.js';
 import { change } from './dunya.js';
+import { applyMenu, closeSettings } from './menu.js';
 
 const $ = id => document.getElementById(id);
 const esc = t => String(t ?? '').replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
@@ -75,21 +76,19 @@ function goalCard(g, data) {
 export async function renderViews() {
   const side = isDunya() ? 'dunya' : 'deen';
   $('heading').textContent = TITLES[tab];
-  $('deen').hidden = tab !== 'today' || side !== 'deen';
-  $('dunya').hidden = tab !== 'today' || side !== 'dunya';
-  $('view').hidden = $('goalBox').hidden = tab === 'today';
-  if (tab === 'today') return;
   const [days, tasks, templates, goals, set] = await Promise.all([getAll('days'), getAll('tasks'), getAll('templates'), getAll('goals'), getSettings()]);
   const data = { days, tasks, templates, set };
   const today = todayKey(), tomorrow = addDays(today, 1), monday = addDays(today, -((weekday(today) + 6) % 7));
   const block = date => `<h2>${formatGregorian(date)}${date === today ? ' (today)' : ''}</h2>${detail(date, data)}`;
   let body = '';
-  if (tab === 'tomorrow') {
+  if (tab === 'today') body = '';
+  else if (tab === 'tomorrow') {
     body = isDunya() ? block(tomorrow) : `<p class="card">${set.fastDays.includes(weekday(tomorrow)) ? 'Tomorrow is one of your fasting days.' : 'No weekly fast tomorrow.'}${weekday(tomorrow) === 5 ? " It is Jumu'ah." : ''}</p>`;
   } else if (tab === 'week') body = [0, 1, 2, 3, 4, 5, 6].map(n => block(addDays(monday, n))).join('');
   else body = tab === 'month' ? calendar(data) : year(data);
-  const mine = goals.filter(g => g.side === side && g.period === tab);
-  $('view').innerHTML = `<h2>Goals</h2><ul class="tasks">${mine.map(g => goalCard(g, data)).join('') || '<li>No goals here yet. Add one at the bottom.</li>'}</ul>${body}`;
+  const mine = goals.filter(g => g.side === side && (tab === 'today' || g.period === tab));
+  $('view').innerHTML = `<div data-part="goals"><h2>Goals</h2><ul class="tasks">${mine.map(g => goalCard(g, data)).join('') || '<li>No goals here yet. Add one below.</li>'}</ul></div><div data-part="plan">${body}</div>`;
+  applyMenu(tab, side);
 }
 
 export function initViews(helpers) {
@@ -98,6 +97,7 @@ export function initViews(helpers) {
   for (const b of document.querySelectorAll('[data-tab]')) {
     b.onclick = () => {
       tab = b.dataset.tab;
+      closeSettings();
       for (const other of document.querySelectorAll('[data-tab]')) other.setAttribute('aria-pressed', other === b);
       run(renderViews());
       scrollTo(0, 0);
@@ -129,7 +129,7 @@ export function initViews(helpers) {
     const title = $('g-title').value.trim();
     if (!title) return app.toast('Type a title for your goal');
     const id = newId();
-    const goal = { id, title, side: isDunya() ? 'dunya' : 'deen', period: tab, why: $('g-why').value.trim(), date: $('g-date').value,
+    const goal = { id, title, side: isDunya() ? 'dunya' : 'deen', period: tab === 'today' ? $('g-period').value : tab, why: $('g-why').value.trim(), date: $('g-date').value,
       target: Number($('g-target').value) || 0, current: 0,
       milestones: $('g-steps').value.split('\n').map(x => x.trim()).filter(Boolean).map(name => ({ title: name, done: false })) };
     $('goalForm').reset();

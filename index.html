@@ -9,8 +9,9 @@
 <body>
   <main hidden>
     <nav class="pair"><button id="tab-deen" aria-pressed="true">☪ Deen</button><button id="tab-dunya" aria-pressed="false">☀ Dunya</button></nav>
-    <h1>Today</h1>
+    <h1 id="heading">Today</h1>
     <p><span id="date"></span> <span id="net" class="badge"></span></p>
+    <div id="menu" class="menu"></div>
     <div id="deen">
     <div id="reminder"></div>
     <div id="summary"></div>
@@ -18,6 +19,7 @@
     <div id="more"></div>
     </div>
     <div id="dunya" hidden>
+      <div data-group="tasks">
       <form id="quickForm"><label>Quick add<input id="quick" maxlength="120" placeholder="What needs doing today?"></label><button>Add quick task</button></form>
       <div id="reminders"></div>
       <details><summary>Search, filter and sort</summary>
@@ -28,20 +30,31 @@
         <label>Sort by<select id="sort"><option value="date">Date</option><option value="priority">Priority</option><option value="title">Title</option></select></label>
       </details>
       <div id="tasks"></div>
+      </div>
       <div id="extras">
-        <h2>Daily habits</h2><ul id="habitList" class="tasks"></ul>
+        <div data-group="habits"><h2>Daily habits</h2><ul id="habitList" class="tasks"></ul>
         <form id="habitForm"><label>New habit<input id="habit" maxlength="60"></label><button>Add habit</button></form>
-        <h2>Notes and ideas</h2><ul id="noteList" class="tasks"></ul>
-        <form id="noteForm"><label>New note<input id="note-text" maxlength="500"></label><button>Add note</button></form>
+        </div><div data-group="notes"><h2>Notes and ideas</h2><ul id="noteList" class="tasks"></ul>
+        <form id="noteForm"><label>New note<input id="note-text" maxlength="500"></label><button>Add note</button></form></div>
       </div>
     </div>
-    <details>
-      <summary>Settings</summary>
+    <div id="view" hidden></div>
+    <form id="goalForm"><div id="goalBox" hidden><h2>New goal</h2>
+      <label id="periodBox">For<select id="g-period"><option value="tomorrow">Tomorrow</option><option value="week" selected>This week</option><option value="month">This month</option><option value="year">This year</option></select></label>
+      <label>Title<input id="g-title" maxlength="120"></label>
+      <label>Why it matters<input id="g-why" maxlength="200"></label>
+      <label>Target date<input id="g-date" type="date"></label>
+      <label>Number to reach (optional)<input id="g-target" type="number" min="1"></label>
+      <label>Milestones or checklist (one per line)<textarea id="g-steps" rows="3"></textarea></label>
+      <button class="primary">Add goal</button></div></form>
+    <nav class="tabs"><button data-tab="today" aria-pressed="true">○ Today</button><button data-tab="tomorrow" aria-pressed="false">→ Tomorrow</button><button data-tab="week" aria-pressed="false">▤ Week</button><button data-tab="month" aria-pressed="false">▦ Month</button><button data-tab="year" aria-pressed="false">◎ Year</button></nav>
+    <div id="settingsBox" hidden>
+      <h2>Settings</h2>
       <div id="settings"></div>
       <button id="pinChange" hidden>Change PIN</button>
       <button id="pinOff" hidden>Turn PIN off</button>
       <button id="pinOn" hidden>Turn PIN on</button>
-    </details>
+    </div>
   </main>
   <button id="add" class="primary" aria-label="Add task" hidden>+ Add task</button>
   <dialog id="form"><form id="taskForm" novalidate>
@@ -53,6 +66,7 @@
     <label>Time (optional)<input id="f-time" type="time"></label>
     <label>Category<select id="f-category"></select></label>
     <label>New category<input id="f-newCategory" maxlength="30"></label><button type="button" id="addCategory">Add category</button>
+    <label>Goal<select id="f-goal"></select></label>
     <label>Priority<select id="f-priority"><option value="high">High</option><option value="medium">Medium</option><option value="low">Low</option></select></label>
     <div id="repeatBox"><label>Repeat<select id="f-repeat"><option value="none">Does not repeat</option><option value="daily">Daily</option><option value="weekly">Weekly</option><option value="monthly">Monthly</option><option value="yearly">Yearly</option></select></label>
       <div id="weekdays" hidden><label class="row"><input type="checkbox" value="0"><span>Sunday</span></label><label class="row"><input type="checkbox" value="1"><span>Monday</span></label><label class="row"><input type="checkbox" value="2"><span>Tuesday</span></label><label class="row"><input type="checkbox" value="3"><span>Wednesday</span></label><label class="row"><input type="checkbox" value="4"><span>Thursday</span></label><label class="row"><input type="checkbox" value="5"><span>Friday</span></label><label class="row"><input type="checkbox" value="6"><span>Saturday</span></label></div></div>

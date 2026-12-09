@@ -5,6 +5,8 @@ import { PRAYERS, SUNNAH, EXTRAS, rakats, streak, weekPercent } from './deen.js'
 import { requireUnlock, createPin, changePin, turnPinOff, isPinOn } from './pin.js';
 import { getSettings, renderMore, initMore } from './deen-more.js';
 import { renderDunya, initDunya } from './dunya.js';
+import { renderViews, initViews } from './views.js';
+import { applyMenu } from './menu.js';
 
 const $ = id => document.getElementById(id);
 const NAMES = { fajr: 'Fajr', dhuhr: 'Dhuhr', asr: 'Asr', maghrib: 'Maghrib', isha: 'Isha' };
@@ -85,7 +87,9 @@ async function render() {
   $('amount').value = draft?.amount ?? day.charity.amount ?? '';
   $('note').value = draft?.note ?? day.charity.note;
   await renderMore(days, set, today);
+  applyMenu();
   await renderDunya();
+  await renderViews();
   if (focused) $('list').querySelector(`[data-key="${focused}"]`)?.focus({ preventScroll: true });
 }
 
@@ -125,6 +129,7 @@ addEventListener('offline', () => render().catch(fail));
 
 initMore({ render, toast, fail });
 initDunya({ render, toast, fail });
+initViews({ render, toast, fail });
 try {
   await requireUnlock();
 } catch (e) {

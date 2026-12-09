@@ -45,7 +45,7 @@ export async function renderDunya() {
 }
 
 // Saves or deletes one record and offers Undo.
-async function change(store, id, next, message) {
+export async function change(store, id, next, message) {
   const before = await get(store, id);
   if (next) await put(store, next); else await remove(store, id);
   await app.render();
@@ -67,6 +67,9 @@ async function openForm(task) {
   $('f-subtasks').value = task?.subtasks?.map(s => s.title).join('\n') ?? '';
   $('f-remind').value = task?.remind?.n ?? '';
   $('f-unit').value = task?.remind?.unit ?? 'minutes';
+  $('f-goal').innerHTML = '<option value="">No goal</option>' + (await getAll('goals')).filter(g => g.side === 'dunya')
+    .map(g => `<option value="${g.id}">${esc(g.title)}</option>`).join('');
+  $('f-goal').value = task?.goalId ?? '';
   $('repeatBox').hidden = Boolean(task);
   $('formError').textContent = '';
   hints();
@@ -89,6 +92,7 @@ async function saveTask() {
   details.subtasks = field('subtasks').split('\n').map(x => x.trim()).filter(Boolean)
     .map(name => ({ title: name, done: editing?.subtasks?.some(s => s.title === name && s.done) ?? false }));
   details.remind = field('remind') === '' ? null : { n: Math.max(0, Number(field('remind'))), unit: field('unit') };
+  details.goalId = field('goal');
   const date = field('date'), type = editing ? 'none' : field('repeat');
   if (editing) {
     await change('tasks', editing.id, { ...editing, ...details, title, date }, 'Task saved');
