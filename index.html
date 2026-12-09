@@ -3,25 +3,23 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Planner: step 2 test</title>
+  <title>My planner</title>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
   <main hidden>
-    <h1>Steps 1 and 2: new day and PIN</h1>
+    <h1>Deen: today</h1>
     <p><span id="date"></span> <span id="net" class="badge"></span></p>
-    <button id="fajr" class="primary">Mark Fajr in jamaah</button>
-    <button id="repeat">Add daily test task</button>
-    <button id="simulate">Simulate missed days</button>
-    <p class="hint">Simulating erases the last 3 days of test data, then fills them in again.</p>
-    <p id="toast" role="status" aria-live="polite"></p>
-    <h2>PIN lock</h2>
-    <button id="pinChange" hidden>Change PIN</button>
-    <button id="pinOff" hidden>Turn PIN off</button>
-    <button id="pinOn" hidden>Turn PIN on</button>
-    <h2>Saved days</h2>
-    <ul id="history"></ul>
+    <div id="summary"></div>
+    <div id="list"></div>
+    <details>
+      <summary>Settings</summary>
+      <button id="pinChange" hidden>Change PIN</button>
+      <button id="pinOff" hidden>Turn PIN off</button>
+      <button id="pinOn" hidden>Turn PIN on</button>
+    </details>
   </main>
+  <div id="toast" role="status" aria-live="polite"></div>
   <script type="module" src="app.js"></script>
 </body>
 </html>

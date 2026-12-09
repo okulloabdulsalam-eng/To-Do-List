@@ -24,3 +24,19 @@ button:disabled { opacity: .45; cursor: not-allowed; border-style: dashed; }
 .shake { animation: shake .35s; }
 @keyframes shake { 25% { transform: translateX(-8px); } 75% { transform: translateX(8px); } }
 @media (prefers-reduced-motion: reduce) { .shake { animation: none; } }
+section { margin-top: 1.5rem; }
+progress { width: 100%; accent-color: var(--main); }
+fieldset { display: grid; grid-template-columns: repeat(3, 1fr); gap: .4rem; border: 0; padding: 0; margin: 0 0 .75rem; }
+legend { font-weight: 600; }
+fieldset button { margin: 0; font-size: .9rem; }
+button[aria-pressed="true"] { background: var(--main); color: var(--on-main); font-weight: 700; }
+fieldset.alone button[aria-pressed="true"] { background: #f2b83d; border-color: #f2b83d; color: #221800; }
+.row { display: flex; align-items: center; gap: .75rem; min-height: 48px; cursor: pointer; }
+.row input { width: 1.5rem; height: 1.5rem; accent-color: var(--main); }
+label input:not([type="checkbox"]) { display: block; box-sizing: border-box; width: 100%; min-height: 44px; font: inherit; }
+.pair { display: flex; gap: .5rem; }
+summary { min-height: 44px; margin-top: 2rem; cursor: pointer; }
+#toast { position: fixed; inset: auto 1rem 1rem; max-width: 30rem; margin: auto; padding: .5rem 1rem; background: var(--bg); border: 2px solid var(--main); border-radius: 10px; display: none; }
+#toast.show { display: block; }
+#toast button { min-height: 44px; margin: .25rem 0 0; }
+main { padding-bottom: 8rem; }

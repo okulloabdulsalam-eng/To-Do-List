@@ -1,70 +1,134 @@
-// Step 1 test screen. It will be replaced by the real screens.
-import { get, getAll, put, remove, newId } from './db.js';
-import { todayKey, addDays, formatGregorian, hijri, rollover, watchNewDay } from './dates.js';
-import { PRAYERS } from './deen.js';
+// Screens. Data rules live in deen.js, dates.js and db.js.
+import { tx, req, getAll, remove } from './db.js';
+import { todayKey, addDays, weekday, formatGregorian, hijri, watchNewDay } from './dates.js';
+import { PRAYERS, SUNNAH, EXTRAS, rakats, streak, weekPercent } from './deen.js';
 import { requireUnlock, createPin, changePin, turnPinOff, isPinOn } from './pin.js';
 
 const $ = id => document.getElementById(id);
-let toastTimer;
-function toast(text) {
-  $('toast').textContent = text;
+const NAMES = { fajr: 'Fajr', dhuhr: 'Dhuhr', asr: 'Asr', maghrib: 'Maghrib', isha: 'Isha' };
+const STATES = [['none', '○ Not yet'], ['jamaah', '✓ In jamaah'], ['alone', '◐ Alone']];
+let day, draft = null, toastTimer;
+
+function toast(text, undo) {
+  const box = $('toast');
+  box.replaceChildren(text);
+  if (undo) {
+    const b = document.createElement('button');
+    b.textContent = 'Undo';
+    b.onclick = () => undo().then(() => toast('Change undone')).catch(fail);
+    box.append(b);
+  }
+  box.classList.add('show');
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => $('toast').textContent = '', 4000);
+  toastTimer = setTimeout(() => box.classList.remove('show'), 8000);
 }
 const fail = e => toast(`Could not save or load: ${e?.message ?? 'unknown problem'}`);
 
+// Reads, changes and writes one day in a single transaction, then offers Undo.
+async function change(message, edit) {
+  const date = day.date;
+  let before;
+  await tx(['days'], 'readwrite', async s => {
+    const record = await req(s.days.get(date));
+    before = structuredClone(record);
+    edit(record);
+    await req(s.days.put(record));
+  });
+  await render();
+  toast(message, async () => {
+    await tx(['days'], 'readwrite', s => req(s.days.put(before)));
+    await render();
+  });
+}
+
+const check = (key, label, on) =>
+  `<label class="row"><input type="checkbox" data-key="${key}" ${on ? 'checked' : ''}><span>${label}</span></label>`;
+const section = (title, body) => `<section><h2>${title}</h2>${body}</section>`;
+
 async function render() {
+  const today = todayKey();
+  const days = await getAll('days');
+  day = days.find(d => d.date === today);
+  if (!day) return;
   const pinOn = await isPinOn();
   $('pinChange').hidden = $('pinOff').hidden = !pinOn;
   $('pinOn').hidden = pinOn;
-  const today = todayKey();
   $('date').textContent = `${formatGregorian(today)} · ${hijri(today).text}`;
   $('net').textContent = navigator.onLine ? 'Online' : 'Offline';
-  const [days, tasks] = await Promise.all([getAll('days'), getAll('tasks')]);
-  $('history').replaceChildren(...days.reverse().map(day => {
-    const li = document.createElement('li');
-    const jamaah = PRAYERS.filter(p => day.prayers[p] === 'jamaah').length;
-    const count = tasks.filter(t => t.date === day.date).length;
-    li.textContent = `${formatGregorian(day.date)}, ${hijri(day.date).text}: ${jamaah}/5 in jamaah, ${count} repeating tasks${day.autoFilled ? ' (filled in for a missed day)' : ''}`;
-    return li;
-  }));
+  const run = streak(days, today);
+  const percent = weekPercent(days, addDays(today, -((weekday(today) + 6) % 7)), today);
+  $('summary').innerHTML = `<p>${run ? `${run} ${run === 1 ? 'day' : 'days'} with all 5 prayers in jamaah` : 'Your jamaah streak can start today'}</p>
+    <label>This week: ${percent}% <progress max="100" value="${percent}"></progress></label>`;
+
+  const focused = document.activeElement?.dataset?.key;
+  const prayers = PRAYERS.map(p => `<fieldset class="${day.prayers[p]}"><legend>${NAMES[p]}</legend>${STATES.map(([state, label]) =>
+    `<button data-key="${p}-${state}" data-prayer="${p}" data-state="${state}" aria-pressed="${day.prayers[p] === state}">${label}</button>`).join('')}</fieldset>`).join('');
+  const sunnah = SUNNAH.map(([k, label]) => check(`sunnah.${k}`, `${label} (rakats)`, day.sunnah[k])).join('');
+  const extras = EXTRAS.map(([k, label]) => check(`extras.${k}`, label, day.extras[k])).join('');
+  const pages = day.extras.quranPages;
+  const quran = `<p>Quran pages today: <strong>${pages}</strong> (${(pages / 20).toFixed(1)} juz)</p>
+    <div class="pair"><button data-key="plus" data-pages="1">Add a page</button><button data-key="minus" data-pages="-1" ${pages ? '' : 'disabled'}>Remove a page</button></div>`;
+  const jumuah = day.jumuah ? section("Jumu'ah", [['ghusl', 'Ghusl'], ['early', 'Go early'], ['kahf', 'Read Surah Al-Kahf'], ['salawat', 'Send salawat']]
+    .map(([k, label]) => check(`jumuah.${k}`, label, day.jumuah[k])).join('')) : '';
+  const charity = check('charity.done', 'I gave charity today', day.charity.done) +
+    `<label>Amount (optional)<input id="amount" type="number" min="0" inputmode="decimal"></label>
+     <label>Note (optional)<input id="note" maxlength="200"></label>
+     <button data-key="saveCharity" data-save>Save amount and note</button>`;
+
+  $('list').innerHTML = section('Fard prayers', prayers) +
+    section(`Sunnah rawatib: ${rakats(day)}/12 rakats`, sunnah) +
+    section('Extra deeds', extras + quran) + jumuah + section('Daily charity', charity);
+  $('amount').value = draft?.amount ?? day.charity.amount ?? '';
+  $('note').value = draft?.note ?? day.charity.note;
+  if (focused) $('list').querySelector(`[data-key="${focused}"]`)?.focus({ preventScroll: true });
 }
 
+$('list').addEventListener('input', e => {
+  if (e.target.id === 'amount' || e.target.id === 'note') draft = { amount: $('amount').value, note: $('note').value };
+});
+$('list').addEventListener('change', e => {
+  if (e.target.type !== 'checkbox') return;
+  const [group, key] = e.target.dataset.key.split('.');
+  const value = e.target.checked;
+  const label = e.target.nextElementSibling.textContent;
+  change(`${label}: ${value ? 'marked done' : 'unmarked'}`, r => r[group][key] = value).catch(fail);
+});
+$('list').addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  const { prayer, state, pages } = b.dataset;
+  if (prayer) {
+    const words = { none: 'set to not yet', jamaah: 'marked in jamaah', alone: 'marked prayed alone' };
+    change(`${NAMES[prayer]} ${words[state]}`, r => r.prayers[prayer] = state).catch(fail);
+  } else if (pages) {
+    change('Quran pages updated', r => r.extras.quranPages = Math.max(0, r.extras.quranPages + Number(pages))).catch(fail);
+  } else if ('save' in b.dataset) {
+    const amount = $('amount').value, note = $('note').value.trim();
+    if (!$('amount').checkValidity()) return toast('Enter an amount of 0 or more');
+    draft = null;
+    change('Charity details saved', r => Object.assign(r.charity, { amount: amount === '' ? null : Number(amount), note })).catch(fail);
+  }
+});
+
 const on = (id, action) => $(id).addEventListener('click', () => action().then(render).catch(fail));
-
-on('fajr', async () => {
-  const day = await get('days', todayKey());
-  day.prayers.fajr = 'jamaah';
-  await put('days', day);
-  toast('Fajr marked in jamaah');
-});
-on('repeat', async () => {
-  await put('templates', { id: newId(), title: 'Test: drink water', repeat: { type: 'daily' }, startDate: addDays(todayKey(), -3), task: {} });
-  toast('Daily test task added. It appears when days are generated.');
-});
-on('simulate', async () => {
-  const today = todayKey();
-  for (const n of [0, -1, -2]) await remove('days', addDays(today, n));
-  await put('meta', { key: 'lastDate', value: addDays(today, -3) });
-  await rollover(addDays(today, -3));
-  await rollover(today);
-  toast('Three days generated. A new day has started. Bismillah.');
-});
-
 on('pinChange', async () => { if (await changePin()) toast('PIN changed'); });
 on('pinOff', async () => { if (await turnPinOff()) toast('PIN turned off'); });
 on('pinOn', async () => { if (await createPin(true)) toast('PIN turned on'); });
-
 addEventListener('online', () => render().catch(fail));
 addEventListener('offline', () => render().catch(fail));
+
 try {
-  await requireUnlock(); // nothing is shown until this finishes
+  await requireUnlock();
 } catch (e) {
   document.body.textContent = 'The PIN lock could not start. Open the app from its https:// link and reload.';
   throw e;
 }
+// Remove the repeating tasks made by the step 1 test button.
+for (const store of ['templates', 'tasks']) {
+  for (const item of await getAll(store)) if (item.title === 'Test: drink water') await remove(store, item.id);
+}
 document.querySelector('main').hidden = false;
 watchNewDay(result => {
-  if (result.isNewDay) toast('A new day has started. Bismillah.');
+  if (result.isNewDay) { draft = null; toast('A new day has started. Bismillah.'); }
   render().catch(fail);
 }, fail);
