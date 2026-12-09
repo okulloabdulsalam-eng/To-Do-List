@@ -1,6 +1,7 @@
 // Dunya side: tasks, categories and repeats.
 import { get, getAll, put, remove, newId } from './db.js';
 import { todayKey, formatGregorian, occursOn } from './dates.js';
+import { arrange, filtering, fillFilters, renderExtras, initExtras } from './dunya-more.js';
 
 const $ = id => document.getElementById(id);
 const BASE = ['Personal', 'Work', 'Study', 'Family', 'Health', 'Errands', 'Finance', 'Social', 'Home'];
@@ -19,6 +20,8 @@ function item(t, today) {
   const button = (act, label) => `<button data-act="${act}" data-id="${esc(t.id)}">${label}</button>`;
   return `<li class="task"><strong>${esc(t.title)}</strong>
     <small>${status}, ${formatGregorian(t.date)} ${esc(t.time)}, ${esc(t.category ?? 'Personal')}, ${t.priority ?? 'medium'} priority${t.templateId ? ', repeats' : ''}</small>
+    ${t.tags?.length ? `<small>Tags: ${esc(t.tags.join(', '))}</small>` : ''}${t.duration ? `<small>About ${esc(t.duration)} minutes</small>` : ''}
+    ${(t.subtasks ?? []).map((s, i) => `<label class="row"><input type="checkbox" data-sub="${i}" data-id="${esc(t.id)}" ${s.done ? 'checked' : ''}><span>${esc(s.title)}</span></label>`).join('')}
     ${t.notes ? `<small>${esc(t.notes)}</small>` : ''}
     <div class="actions">${t.done ? button('undone', 'Mark not done') : button('done', 'Mark done')}${late ? button('move', 'Move to today') : ''}${button('edit', 'Edit')}${button('delete', 'Delete')}${t.templateId ? button('stop', 'Stop repeating') : ''}</div></li>`;
 }
@@ -29,13 +32,16 @@ export async function renderDunya() {
     RANK[a.priority ?? 'medium'] - RANK[b.priority ?? 'medium'] || (a.time ?? '').localeCompare(b.time ?? ''));
   const list = (title, rows, empty = '') => rows.length || empty
     ? `<section><h2>${title}</h2>${rows.length ? `<ul class="tasks">${rows.map(t => item(t, today)).join('')}</ul>` : `<p>${empty}</p>`}</section>` : '';
-  const done = tasks.filter(t => t.done && t.date === today);
+  fillFilters(tasks);
+  const shown = arrange(tasks);
+  const done = shown.filter(t => t.done && t.date === today);
   const open = $('tasks').querySelector('details')?.open;
   $('tasks').innerHTML =
-    list('Today', tasks.filter(t => !t.done && t.date === today), 'Nothing to do yet. Tap + to add a task.') +
-    list('Unfinished', tasks.filter(t => !t.done && t.date < today)) +
-    list('Coming up', tasks.filter(t => !t.done && t.date > today)) +
+    list('Today', shown.filter(t => !t.done && t.date === today), filtering() ? 'No tasks for today match your search.' : 'Nothing to do yet. Tap + to add a task.') +
+    list('Unfinished', shown.filter(t => !t.done && t.date < today)) +
+    list('Coming up', shown.filter(t => !t.done && t.date > today)) +
     (done.length ? `<details ${open ? 'open' : ''}><summary>Done (${done.length})</summary><ul class="tasks">${done.map(t => item(t, today)).join('')}</ul></details>` : '');
+  await renderExtras();
 }
 
 // Saves or deletes one record and offers Undo.
@@ -56,6 +62,11 @@ async function openForm(task) {
   $('saveTask').textContent = task ? 'Save changes' : 'Add task';
   await fillCategories(task?.category);
   for (const key of ['title', 'notes', 'date', 'time', 'priority']) $(`f-${key}`).value = task?.[key] ?? { date: todayKey(), priority: 'medium' }[key] ?? '';
+  $('f-tags').value = task?.tags?.join(', ') ?? '';
+  $('f-duration').value = task?.duration ?? '';
+  $('f-subtasks').value = task?.subtasks?.map(s => s.title).join('\n') ?? '';
+  $('f-remind').value = task?.remind?.n ?? '';
+  $('f-unit').value = task?.remind?.unit ?? 'minutes';
   $('repeatBox').hidden = Boolean(task);
   $('formError').textContent = '';
   hints();
@@ -73,6 +84,11 @@ async function saveTask() {
   if (!title) return $('formError').textContent = 'Type a title for the task.';
   if (!field('date')) return $('formError').textContent = 'Choose a date.';
   const details = { notes: field('notes').trim(), time: field('time'), category: field('category'), priority: field('priority') };
+  details.tags = [...new Set(field('tags').split(',').map(x => x.trim()).filter(Boolean))];
+  details.duration = Number(field('duration')) || null;
+  details.subtasks = field('subtasks').split('\n').map(x => x.trim()).filter(Boolean)
+    .map(name => ({ title: name, done: editing?.subtasks?.some(s => s.title === name && s.done) ?? false }));
+  details.remind = field('remind') === '' ? null : { n: Math.max(0, Number(field('remind'))), unit: field('unit') };
   const date = field('date'), type = editing ? 'none' : field('repeat');
   if (editing) {
     await change('tasks', editing.id, { ...editing, ...details, title, date }, 'Task saved');
@@ -105,6 +121,13 @@ async function act(action, id) {
 
 export function initDunya(helpers) {
   app = helpers;
+  initExtras({ ...helpers, change });
+  $('tasks').onchange = e => {
+    const task = tasks.find(t => t.id === e.target.dataset.id);
+    if (!task || !e.target.dataset.sub) return;
+    const subtasks = task.subtasks.map((s, i) => i === +e.target.dataset.sub ? { ...s, done: e.target.checked } : s);
+    change('tasks', task.id, { ...task, subtasks }, 'Step updated').catch(app.fail);
+  };
   const run = promise => promise.catch(app.fail);
   $('add').onclick = () => run(openForm());
   $('cancelTask').onclick = () => $('form').close();

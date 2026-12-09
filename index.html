@@ -19,7 +19,21 @@
     </div>
     <div id="dunya" hidden>
       <form id="quickForm"><label>Quick add<input id="quick" maxlength="120" placeholder="What needs doing today?"></label><button>Add quick task</button></form>
+      <div id="reminders"></div>
+      <details><summary>Search, filter and sort</summary>
+        <label>Search<input id="search" type="search"></label>
+        <label>Category<select id="byCategory"><option value="">All categories</option></select></label>
+        <label>Priority<select id="byPriority"><option value="">All priorities</option><option value="high">High</option><option value="medium">Medium</option><option value="low">Low</option></select></label>
+        <label>Tag<select id="byTag"><option value="">All tags</option></select></label>
+        <label>Sort by<select id="sort"><option value="date">Date</option><option value="priority">Priority</option><option value="title">Title</option></select></label>
+      </details>
       <div id="tasks"></div>
+      <div id="extras">
+        <h2>Daily habits</h2><ul id="habitList" class="tasks"></ul>
+        <form id="habitForm"><label>New habit<input id="habit" maxlength="60"></label><button>Add habit</button></form>
+        <h2>Notes and ideas</h2><ul id="noteList" class="tasks"></ul>
+        <form id="noteForm"><label>New note<input id="note-text" maxlength="500"></label><button>Add note</button></form>
+      </div>
     </div>
     <details>
       <summary>Settings</summary>
@@ -42,6 +56,12 @@
     <label>Priority<select id="f-priority"><option value="high">High</option><option value="medium">Medium</option><option value="low">Low</option></select></label>
     <div id="repeatBox"><label>Repeat<select id="f-repeat"><option value="none">Does not repeat</option><option value="daily">Daily</option><option value="weekly">Weekly</option><option value="monthly">Monthly</option><option value="yearly">Yearly</option></select></label>
       <div id="weekdays" hidden><label class="row"><input type="checkbox" value="0"><span>Sunday</span></label><label class="row"><input type="checkbox" value="1"><span>Monday</span></label><label class="row"><input type="checkbox" value="2"><span>Tuesday</span></label><label class="row"><input type="checkbox" value="3"><span>Wednesday</span></label><label class="row"><input type="checkbox" value="4"><span>Thursday</span></label><label class="row"><input type="checkbox" value="5"><span>Friday</span></label><label class="row"><input type="checkbox" value="6"><span>Saturday</span></label></div></div>
+    <label>Tags (separate with commas)<input id="f-tags" maxlength="120"></label>
+    <label>Estimated minutes<input id="f-duration" type="number" min="1"></label>
+    <label>Subtasks (one per line)<textarea id="f-subtasks" rows="3"></textarea></label>
+    <label>Remind me this long before (optional)<input id="f-remind" type="number" min="0"></label>
+    <label>Reminder unit<select id="f-unit"><option value="minutes">Minutes</option><option value="hours">Hours</option><option value="days">Days</option></select></label>
+    <p class="hint">Reminders appear only while the app is open.</p>
     <p id="formError" role="alert"></p>
     <button id="saveTask" class="primary"></button><button type="button" id="cancelTask">Cancel</button>
   </form></dialog>

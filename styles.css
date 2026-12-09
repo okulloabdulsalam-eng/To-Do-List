@@ -53,3 +53,4 @@ body.dunya { --main: #1d5fa8; }
 .actions { display: flex; flex-wrap: wrap; gap: .5rem; }
 .actions button { width: auto; min-height: 44px; padding: 0 .75rem; }
 dialog { width: min(28rem, 92vw); box-sizing: border-box; background: var(--bg); color: var(--ink); border: 2px solid var(--main); border-radius: 12px; }
+textarea { display: block; box-sizing: border-box; width: 100%; font: inherit; }
