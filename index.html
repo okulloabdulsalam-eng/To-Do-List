@@ -5,6 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>My planner</title>
   <link rel="stylesheet" href="styles.css">
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#0f5c43">
+  <link rel="apple-touch-icon" href="icon-192.png">
 </head>
 <body>
   <main hidden>
@@ -51,6 +54,7 @@
     <nav class="tabs"><button data-tab="today" aria-pressed="true">○ Today</button><button data-tab="tomorrow" aria-pressed="false">→ Tomorrow</button><button data-tab="week" aria-pressed="false">▤ Week</button><button data-tab="month" aria-pressed="false">▦ Month</button><button data-tab="year" aria-pressed="false">◎ Year</button></nav>
     <div id="settingsBox" hidden>
       <h2>Settings</h2>
+      <p id="offlineStatus" role="status">Preparing offline use…</p>
       <h2>Backup</h2>
       <p class="hint">This phone holds your working copy. A backup file is your safety copy. It is not encrypted and does not include your PIN.</p>
       <button id="download" class="primary">Download backup</button>

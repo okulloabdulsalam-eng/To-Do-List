@@ -20,3 +20,8 @@ service cloud.firestore {
 
 ## New phone
 Open the app, then Settings > Cloud backup > Sign in > Show cloud backups > Restore this backup.
+
+## Install and use offline
+1. Open your https:// link while online and check Settings says "Ready to use offline".
+2. Android (Chrome): menu > Add to Home screen > Install. iPhone (Safari): Share > Add to Home Screen.
+3. Open it from the new icon. On iPhone the installed app may start empty: restore a backup in Settings.

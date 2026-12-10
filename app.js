@@ -130,6 +130,11 @@ on('pinOn', async () => { if (await createPin(true)) toast('PIN turned on'); });
 addEventListener('online', () => render().catch(fail));
 addEventListener('offline', () => render().catch(fail));
 
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js').then(() => navigator.serviceWorker.ready)
+    .then(() => $('offlineStatus').textContent = '✓ Ready to use offline')
+    .catch(() => $('offlineStatus').textContent = 'Offline use could not be set up. Reload while online.');
+}
 initMore({ render, toast, fail });
 initDunya({ render, toast, fail });
 initViews({ render, toast, fail });
